@@ -11,7 +11,7 @@ import {
   AppWindow,
   ChevronDown,
   ShieldCheck,
-} from "lucide-react";
+} from "./icons";
 import { command, desktop } from "./bridge";
 import type { ViewApp } from "./catalog";
 import type { ProjectRelease, PackageController } from "./usePackages";

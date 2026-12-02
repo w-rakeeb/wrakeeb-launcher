@@ -7,7 +7,7 @@ import {
   LoaderCircle,
   RefreshCw,
   ShieldCheck,
-} from "lucide-react";
+} from "./icons";
 import type { UpdateStatus } from "./useLauncherUpdates";
 import { desktop } from "./bridge";
 

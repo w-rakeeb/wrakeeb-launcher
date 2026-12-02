@@ -1,6 +1,6 @@
 # Wrakeeb Launcher
 
-Applications, scripts and utilities in one Windows desktop library. **Local development version 0.7.1** includes six type and color presets, faster catalog search, and both Original and Claude designs. Read [the chat handoff](HANDOFF.md) before continuing work. The published 0.4.0 release remains separate from this local upgrade.
+Applications, scripts and utilities in one Windows desktop library. **Local development version 0.8.0** includes six palettes with Light, Dark and System modes, three icon packs, and both Original and Claude designs. Read [the chat handoff](HANDOFF.md) before continuing work. The published 0.4.0 release remains separate from this local upgrade.
 
 ## Install on your PC
 

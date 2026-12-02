@@ -9,6 +9,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { CardSizeSlider } from "./AppearanceControls";
+import { IconPackContext } from "./icons";
 import { InterfaceStyleContext } from "./interfaceStyle";
 import {
   Activity as ActivityIcon,
@@ -38,7 +40,7 @@ import {
   Info,
   WifiOff,
   MoreHorizontal,
-} from "lucide-react";
+} from "./icons";
 import {
   catalog,
   appViews,
@@ -53,7 +55,7 @@ import { AppArtwork, AppGlyph, ProjectGallery } from "./AppArtwork";
 const SettingsView = lazy(() =>
   import("./SettingsView").then((module) => ({ default: module.SettingsView })),
 );
-import { applyAppearance, isLightTheme, specimenEntries } from "./appearance";
+import { useAppearance, specimenEntries } from "./appearance";
 import { UpdateView, bytes } from "./UpdateView";
 
 import { APP_VERSION, useLauncherUpdates } from "./useLauncherUpdates";
@@ -126,10 +128,7 @@ export function App() {
       ? (snapshot.store.preferences.checkUpdatesOnStart ?? true)
       : undefined,
   );
-  const { theme, accent, customAccent, interfaceStyle } = snapshot?.store.preferences ?? {};
-  useEffect(() => {
-    applyAppearance({ theme, accent, customAccent, interfaceStyle });
-  }, [theme, accent, customAccent, interfaceStyle]);
+  const { mode, systemDark } = useAppearance(snapshot?.store.preferences);
   const [page, setPage] = useState<Page>(readPage);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
@@ -541,8 +540,7 @@ export function App() {
       disabled: !desktop,
       run: () =>
         void preferences({
-          theme:
-            isLightTheme(snapshot?.store.preferences.theme ?? "discord") ? "discord" : "light",
+          colorMode: mode === "light" ? "dark" : "light",
         }),
     },
   ];
@@ -554,6 +552,7 @@ export function App() {
   ).slice(0, 4);
 
   return (
+    <IconPackContext.Provider value={snapshot?.store.preferences.iconPack ?? "lucide"}>
     <InterfaceStyleContext.Provider
       value={
         snapshot?.store.preferences.interfaceStyle === "claude"
@@ -1005,25 +1004,11 @@ export function App() {
                         </div>
                         <div className="view-tools">
                           {!list && (
-                            <label className="card-size-control">
+                            <div className="card-size-control">
                               <span>Card size</span>
-                              <input
-                                className="range range-xs"
-                                type="range"
-                                min="200"
-                                max="360"
-                                step="20"
-                                aria-label="Library card size"
-                                value={cardSize}
-                                onChange={(event) =>
-                                  setCardSize(Number(event.target.value))
-                                }
-                                onPointerUp={() =>
-                                  void preferences({ cardSize })
-                                }
-                                onKeyUp={() => void preferences({ cardSize })}
-                              />
-                            </label>
+                              <CardSizeSlider value={cardSize} onChange={setCardSize}
+                                onCommit={(size) => void preferences({ cardSize: size })} />
+                            </div>
                           )}
                           <label className="sort-control">
                             <span className="sr-only">Sort applications</span>
@@ -1679,6 +1664,7 @@ export function App() {
                     }
                   >
                     <SettingsView
+                      systemDark={systemDark}
                       snapshot={snapshot}
                       busy={!!busy}
                       saved={settingsSaved}
@@ -2116,6 +2102,7 @@ export function App() {
         </dialog>
       </div>
     </InterfaceStyleContext.Provider>
+    </IconPackContext.Provider>
   );
 }
 

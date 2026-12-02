@@ -1,7 +1,7 @@
 {
   "name": "wrakeeb-launcher",
   "private": true,
-  "version": "0.7.1",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
@@ -16,8 +16,11 @@
     "package:installer": "tauri build --bundles nsis"
   },
   "dependencies": {
+    "@radix-ui/react-radio-group": "1.5.1",
+    "@radix-ui/react-slider": "1.6.1",
     "@tauri-apps/api": "^2.11.0",
     "lucide-react": "^0.468.0",
+    "motion": "14.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

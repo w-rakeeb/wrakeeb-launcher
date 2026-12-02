@@ -1,4 +1,5 @@
-import { applyAppearance } from "./appearance";
+import { IconPackContext } from "./icons";
+import { useAppearance } from "./appearance";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -12,7 +13,7 @@ import {
   Square,
   X,
   AlertCircle,
-} from "lucide-react";
+} from "./icons";
 import { command, getSnapshot } from "./bridge";
 import type { Snapshot } from "./catalog";
 import type { RunningApp } from "./useRunningApps";
@@ -23,6 +24,7 @@ import { listen } from "@tauri-apps/api/event";
 
 export function TrayPanel() {
   const [snapshot, setSnapshot] = useState<Snapshot>();
+  useAppearance(snapshot?.store.preferences);
   const [running, setRunning] = useState<RunningApp[]>([]);
   const [transfer, setTransfer] = useState<PackageStatus>();
   const [error, setError] = useState("");
@@ -33,7 +35,6 @@ export function TrayPanel() {
       command<RunningApp[]>("get_running_apps"),
       command<PackageStatus>("get_package_status"),
     ]);
-    applyAppearance(data.store.preferences);
     setSnapshot(data);
     setRunning(processes);
     setTransfer(status);
@@ -84,6 +85,7 @@ export function TrayPanel() {
     }))
     .filter((item) => item.app);
   return (
+    <IconPackContext.Provider value={snapshot?.store.preferences.iconPack ?? "lucide"}>
     <section
       className="tray-panel"
       aria-label="Wrakeeb Launcher quick access"
@@ -237,5 +239,6 @@ export function TrayPanel() {
         <span>v{version}</span>
       </footer>
     </section>
+    </IconPackContext.Provider>
   );
 }

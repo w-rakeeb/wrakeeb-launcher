@@ -175,3 +175,98 @@
   .discover-feature > button { justify-self: start; width: min(100%, 280px); }
   .discover-feature img { max-height: 124px; }
 }
+
+.settings-section .specimen-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+/* designs.here Segmented Control marker, fitted to the launcher tokens. */
+.mode-options {
+  position: relative;
+  isolation: isolate;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+.mode-options::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 0;
+  width: var(--mode-width, 0);
+  transform: translateX(var(--mode-left, 0));
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface-3);
+  transition: transform 140ms var(--launcher-ease);
+  pointer-events: none;
+}
+.mode-options .btn {
+  gap: 6px;
+  position: relative;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-primary);
+}
+.mode-options .btn[data-state="checked"] { color: var(--color-accent); }
+.icon-pack-option.btn[data-state="checked"] {
+  border-color: var(--color-accent);
+  background: var(--surface-3);
+}
+.specimen-dots { display: flex; gap: 4px; }
+.specimen-dots i { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.icon-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 12px;
+}
+.icon-pack-option.btn {
+  min-width: 0;
+  height: auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  justify-items: start;
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.icon-pack-sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  color: var(--color-accent);
+}
+.wake-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 74px;
+  height: 28px;
+  touch-action: none;
+  cursor: pointer;
+}
+.wks-track { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.wks-bar {
+  width: 3px;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-primary) 32%, var(--surface-2));
+  transition: background-color 160ms ease, transform 140ms var(--launcher-ease);
+}
+.wks-bar[data-on] { background: var(--color-accent); }
+.wake-slider:active .wks-bar[data-on] { transform: scaleY(1.3); }
+.wake-thumb { display: block; width: 8px; height: 18px; border-radius: 2px; cursor: ew-resize; }
+.wake-thumb:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.reduce-motion .its-hover-glyph { pointer-events: none; }
+.reduce-motion .its-hover-glyph * { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .its-hover-glyph { pointer-events: none; }
+  .its-hover-glyph * { transform: none !important; }
+}
+@media (max-width: 650px) {
+  .icon-pack-grid { gap: 8px; }
+  .icon-pack-option.btn { padding: 8px; }
+}

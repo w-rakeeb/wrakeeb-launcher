@@ -35,6 +35,8 @@ struct Preferences {
     reduce_motion: bool,
     remember_page: bool,
     theme: String,
+    color_mode: Option<String>,
+    icon_pack: String,
     interface_style: String,
     download_directory: Option<String>,
     check_updates_on_start: bool,
@@ -64,6 +66,8 @@ impl Default for Preferences {
             reduce_motion: false,
             remember_page: true,
             theme: "discord".into(),
+            color_mode: None,
+            icon_pack: "lucide".into(),
             interface_style: "classic".into(),
             download_directory: None,
             check_updates_on_start: true,
@@ -537,6 +541,11 @@ fn validate_preferences(preferences: &Preferences) -> Result<(), String> {
     {
         return Err("Choose a supported theme.".into());
     }
+    if preferences.color_mode.as_deref().is_some_and(|mode| !["light", "dark", "system"].contains(&mode))
+        || !["lucide", "tabler", "its-hover"].contains(&preferences.icon_pack.as_str())
+    {
+        return Err("Choose a supported color mode and icon pack.".into());
+    }
     if preferences.custom_accent.as_ref().is_some_and(|v| {
         v.len() != 7 || !v.starts_with('#') || !v[1..].chars().all(|c| c.is_ascii_hexdigit())
     }) {
@@ -867,6 +876,21 @@ mod tests {
         invalid.custom_accent = Some("#oops!!".into());
         assert!(validate_preferences(&invalid).is_err());
     }
+    #[test]
+    fn appearance_preferences_round_trip_and_validate() {
+        let mut prefs: Preferences =
+            serde_json::from_str(r#"{"theme":"paper","colorMode":"system","iconPack":"tabler"}"#).unwrap();
+        assert!(validate_preferences(&prefs).is_ok());
+        let value = serde_json::to_value(&prefs).unwrap();
+        assert_eq!(value["colorMode"], "system");
+        assert_eq!(value["iconPack"], "tabler");
+        prefs.color_mode = Some("invalid".into());
+        assert!(validate_preferences(&prefs).is_err());
+        prefs.color_mode = None;
+        prefs.icon_pack = "invalid".into();
+        assert!(validate_preferences(&prefs).is_err());
+    }
+
     #[test]
     fn interface_design_round_trips_and_rejects_unknown_values() {
         let mut prefs = Preferences::default();

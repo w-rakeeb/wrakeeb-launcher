@@ -10,7 +10,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-} from "lucide-react";
+} from "./icons";
 import type { CatalogApp } from "./catalog";
 
 export function AppGlyph({

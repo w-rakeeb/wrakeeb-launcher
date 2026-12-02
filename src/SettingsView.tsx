@@ -9,15 +9,23 @@ import {
   Library,
   Wrench,
   Search,
-} from "lucide-react";
+  Sun,
+  Moon,
+  Monitor,
+  Download,
+  IconPackContext,
+} from "./icons";
 import type { Preferences, Snapshot } from "./catalog";
 import { command, desktop } from "./bridge";
-import { specimenEntries } from "./appearance";
+import { presetPalette, resolveColorMode, specimenEntries } from "./appearance";
+import { ChoiceGroup, ChoiceItem, ModeChoiceGroup } from "./AppearanceControls";
+import { AppearanceButton } from "./AppearanceButton";
 import { preferenceDefaults } from "./preferences";
 import { APP_VERSION } from "./useLauncherUpdates";
 
 export function SettingsView({
   snapshot,
+  systemDark,
   busy,
   saved,
   change,
@@ -32,6 +40,7 @@ export function SettingsView({
   utility,
 }: {
   snapshot: Snapshot;
+  systemDark: boolean;
   busy: boolean;
   saved: boolean;
   change: (patch: Partial<Preferences>) => void;
@@ -59,13 +68,14 @@ export function SettingsView({
   const [hasSearchMatch, setHasSearchMatch] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
   const chosenTheme = prefs.theme === "wrakeeb" ? "discord" : prefs.theme === "slate" ? "midnight" : prefs.theme ?? "discord";
+  const colorMode = prefs.colorMode ?? resolveColorMode(chosenTheme, undefined, systemDark);
   useEffect(() => setAccentInput(prefs.customAccent ?? ""), [prefs.customAccent]);
   useEffect(() => { if (tab !== "downloads" || !desktop) return; let active = true; command<{available:number;total:number}>("storage_capacity").then(value => { if(active && value) setCapacity(value); }).catch(() => { if(active) setCapacityError("Disk capacity unavailable."); }); return () => { active = false; }; }, [tab, snapshot.installDirectory]);
   useEffect(() => {
     if (!search.trim()) return;
     const term = search.toLowerCase();
     const choices = [
-      ["appearance", "theme interface design original claude color accent text size compact motion density sage paper carbon cobalt ember stone inter instrument serif geist satoshi cal sans general sans"],
+      ["appearance", "theme color mode light dark system icon pack lucide tabler its hover interface design original claude color accent text size compact motion density sage paper carbon cobalt ember stone inter instrument serif geist satoshi cal sans general sans"],
       ["library", "library view sort filter card size linked"],
       ["downloads", "download install storage disk location folder package verification"],
       ["general", "window tray close minimize startup scan desktop shortcut notification about uninstall"],
@@ -141,23 +151,58 @@ export function SettingsView({
         {tab === "appearance" ? (
           <>
             <section className="settings-section specimen-section">
-              <div>
-                <h2>Type and color</h2>
-                <p>Choose a palette paired with its typeface.</p>
+              <div className="specimen-heading">
+                <div><h2>Type and color</h2><p>Choose a palette and a color mode.</p></div>
+                <ModeChoiceGroup className="join mode-options" aria-label="Color mode" value={colorMode}
+                  disabled={!desktop}
+                  onValueChange={(value) => change({ colorMode: value as Preferences["colorMode"] })}>
+                  {([["light", "Light", Sun], ["dark", "Dark", Moon], ["system", "System", Monitor]] as const)
+                    .map(([value, label, Icon]) => (
+                      <ChoiceItem key={value} className="btn btn-sm join-item" value={value} disabled={busy}
+                        onClick={() => { if (!prefs.colorMode && colorMode === value) change({ colorMode: value }); }}>
+                        <Icon size={15} aria-hidden="true" />{label}
+                      </ChoiceItem>
+                    ))}
+                </ModeChoiceGroup>
               </div>
               <div className="specimen-grid" role="group" aria-label="Type and color presets">
-                {specimenEntries.map(([id, preset]) => (
-                  <button key={id} type="button" className="btn specimen-card" aria-label={`${preset.name} theme`}
-                    aria-pressed={chosenTheme === id} disabled={busy || !desktop} onClick={() => change({ theme: id })}>
-                    <span className="specimen-swatch" style={{ background: preset.ground, color: preset.ink, fontFamily: preset.display ?? preset.font }} aria-hidden="true">
-                      <span>Aa</span>
-                      <i style={{ backgroundColor: preset.accent }} />
-                    </span>
-                    <span className="specimen-label"><strong>{preset.name}</strong><small>{preset.face}{id === "cobalt" || id === "stone" ? " · local" : ""}</small></span>
-                    {chosenTheme === id && <Check className="specimen-check" size={16} aria-hidden="true" />}
-                  </button>
-                ))}
+                {specimenEntries.map(([id, preset]) => {
+                  const palette = presetPalette(id, resolveColorMode(id, prefs.colorMode, systemDark) === "light");
+                  const other = presetPalette(id, !palette.light);
+                  return (
+                    <AppearanceButton key={id} className="btn specimen-card" aria-label={preset.name + " theme"}
+                      reduceMotion={prefs.reduceMotion} aria-pressed={chosenTheme === id} disabled={busy || !desktop}
+                      onClick={() => change({ theme: id })}>
+                      <span className="specimen-swatch" style={{ background: palette.ground, color: palette.ink, fontFamily: preset.display ?? preset.font }} aria-hidden="true">
+                        <span>Aa</span>
+                        <span className="specimen-dots">
+                          <i style={{ backgroundColor: other.ground }} />
+                          <i style={{ backgroundColor: palette.accent }} />
+                        </span>
+                      </span>
+                      <span className="specimen-label"><strong>{preset.name}</strong><small>{preset.face}{id === "cobalt" || id === "stone" ? " · local" : ""}</small></span>
+                      {chosenTheme === id && <Check className="specimen-check" size={16} aria-hidden="true" />}
+                    </AppearanceButton>
+                  );
+                })}
               </div>
+            </section>
+            <section className="settings-section">
+              <div><h2>Icon pack</h2><p>Choose the icons used in the launcher and tray.</p></div>
+              <ChoiceGroup className="icon-pack-grid" aria-label="Icon pack" value={prefs.iconPack ?? "lucide"}
+                disabled={!desktop}
+                onValueChange={(value) => change({ iconPack: value as Preferences["iconPack"] })}>
+                {([["lucide", "Lucide"], ["tabler", "Tabler"], ["its-hover", "Its Hover"]] as const).map(([pack, name]) => (
+                  <ChoiceItem key={pack} className="btn icon-pack-option" value={pack} disabled={busy}>
+                    <IconPackContext.Provider value={pack}>
+                      <span className="icon-pack-sample" aria-hidden="true">
+                        <Library size={20} /><Search size={20} /><Download size={20} /><Settings2 size={20} />
+                      </span>
+                    </IconPackContext.Provider>
+                    <span>{name}</span>
+                  </ChoiceItem>
+                ))}
+              </ChoiceGroup>
             </section>
             <section className="settings-section">
               <div><h2>Interface design</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({ interfaceStyle: "classic" })}>Reset to defaults</button><p>Two designs, one library. Switch instantly without changing your apps or color theme.</p></div>
@@ -173,7 +218,7 @@ export function SettingsView({
             </section>
             <section className="settings-section">
               <div>
-                <h2>Theme</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({theme:"discord",accent:"default",customAccent:null})}>Reset to defaults</button>
+                <h2>Theme</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({theme:"discord",colorMode:null,accent:"default",customAccent:null})}>Reset to defaults</button>
                 <p>Choose a classic palette or set an accent for the current theme.</p>
               </div>
               <div className="settings-panel appearance-panel">
@@ -184,7 +229,7 @@ export function SettingsView({
                     ["midnight", "Midnight", "Deep ocean blue", "#0b111c", "#192334", "#ed776a"],
                     ["obsidian", "AMOLED", "Pure black", "#000000", "#141416", "#ed776a"],
                     ["light", "Light", "A brighter workspace", "#f4f6f9", "#e1e5ec", "#b43830"],
-                  ].map(([id, name, description, ground, surface, accent]) => <button key={id} className={`theme-choice ${chosenTheme === id ? "selected" : ""}`} aria-label={`${name} theme`} aria-pressed={chosenTheme === id} disabled={busy || !desktop} onClick={() => change({ theme: id as Preferences["theme"] })}>
+                  ].map(([id, name, description, ground, surface, accent]) => <button key={id} className={`theme-choice ${chosenTheme === id ? "selected" : ""}`} aria-label={`${name} theme`} aria-pressed={chosenTheme === id} disabled={busy || !desktop} onClick={() => change({ theme: id as Preferences["theme"], colorMode: null })}>
                     <span className="theme-preview" style={{ background: ground, color: accent }}><i style={{ background: surface }} /><b /><span><i style={{ background: surface }} /><i style={{ background: surface }} /><i style={{ background: surface }} /></span></span>
                     <strong>{name}<span>{chosenTheme === id ? <Check size={14} aria-hidden="true" /> : null}</span></strong><small>{description}</small>
                   </button>)}

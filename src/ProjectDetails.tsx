@@ -10,7 +10,7 @@ import {
   MoreHorizontal,
   Square,
   Trash2,
-} from "lucide-react";
+} from "./icons";
 import type { Snapshot, ViewApp } from "./catalog";
 import type { PackageController, ProjectRelease } from "./usePackages";
 import { ProjectGallery, AppGlyph } from "./AppArtwork";

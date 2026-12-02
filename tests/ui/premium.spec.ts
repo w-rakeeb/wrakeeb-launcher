@@ -575,3 +575,56 @@ test("tray panel follows both designs and every theme without overflow", async (
       ).toBe(true);
     }
 });
+
+test("all six presets retain their typography across Light, Dark and live System mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/#settings");
+  const root = page.locator("html");
+  const modes = page.getByRole("radiogroup", { name: "Color mode" });
+  for (const [name, id] of [["Sage", "sage"], ["Paper", "paper"], ["Carbon", "carbon"], ["Cobalt", "cobalt"], ["Ember", "ember"], ["Stone", "stone"]]) {
+    await page.getByRole("button", { name: name + " theme", exact: true }).click();
+    await expect(root).toHaveAttribute("data-theme", id);
+    await modes.getByRole("radio", { name: "Light" }).click();
+    await expect(root).toHaveAttribute("data-color-mode", "light");
+    const tokens = await root.evaluate((el) => [
+      el.style.getPropertyValue("--color-base-100"), el.style.getPropertyValue("--launcher-font"),
+    ]);
+    await modes.getByRole("radio", { name: "Dark" }).click();
+    await expect(root).toHaveAttribute("data-color-mode", "dark");
+    await expect(root).toHaveAttribute("data-theme", id);
+    expect(await root.evaluate((el) => el.style.getPropertyValue("--color-base-100"))).not.toBe(tokens[0]);
+    expect(await root.evaluate((el) => el.style.getPropertyValue("--launcher-font"))).toBe(tokens[1]);
+  }
+
+  await modes.getByRole("radio", { name: "System" }).click();
+  await expect(root).toHaveAttribute("data-color-mode", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-color-mode", "dark");
+  await page.reload();
+  await expect(modes.getByRole("radio", { name: "System" })).toBeChecked();
+  await expect(root).toHaveAttribute("data-theme", "stone");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveAttribute("data-color-mode", "light");
+});
+
+test("icon pack previews switch the launcher and persist, and the card size slider commits by keyboard", async ({ page }) => {
+  await page.goto("/#settings");
+  const packs = page.getByRole("radiogroup", { name: "Icon pack" });
+  const libraryIcon = page.locator(".sidebar").getByRole("button", { name: "Library", exact: true }).locator("svg");
+  await expect(libraryIcon).toHaveClass(/lucide/);
+  const lucidePath = await libraryIcon.locator("path").first().getAttribute("d");
+  await packs.getByRole("radio", { name: "Tabler" }).click();
+  await expect(libraryIcon.locator("path").first()).not.toHaveAttribute("d", lucidePath!);
+  await packs.getByRole("radio", { name: "Its Hover" }).click();
+  await expect(libraryIcon).toHaveClass(/its-hover-glyph/);
+  await page.reload();
+  await expect(packs.getByRole("radio", { name: "Its Hover" })).toBeChecked();
+  await expect(libraryIcon).toHaveClass(/its-hover-glyph/);
+  await page.locator(".sidebar").getByRole("button", { name: "Discover", exact: true }).click();
+  const slider = page.getByRole("slider", { name: "Library card size" });
+  await slider.focus();
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuenow", "360");
+  await page.goto("/?reopen=1#discover");
+  await expect(slider).toHaveAttribute("aria-valuenow", "360");
+});

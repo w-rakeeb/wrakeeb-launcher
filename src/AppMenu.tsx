@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Menu } from "lucide-react";
+import { ArrowLeft, Menu } from "./icons";
 import { WindowControls } from "./WindowControls";
 export interface MenuAction {
   label: string;

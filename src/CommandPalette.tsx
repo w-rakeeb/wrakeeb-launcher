@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, ArrowUpRight } from "lucide-react";
+import { Search, ArrowUpRight } from "./icons";
 export interface PaletteAction { id: string; label: string; group: string; detail?: string; run: () => void; disabled?: boolean }
 export default function CommandPalette({ actions, close }: { actions: PaletteAction[]; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);

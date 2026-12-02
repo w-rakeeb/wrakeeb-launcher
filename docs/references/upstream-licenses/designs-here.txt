@@ -1,0 +1,4 @@
+designs.here Segmented Control
+https://designs.here/designs/segmented-control/
+License: https://designs.here/licence/
+The launcher incorporates an adapted selection marker as part of its own interface.

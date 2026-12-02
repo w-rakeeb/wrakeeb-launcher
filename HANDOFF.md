@@ -2,7 +2,13 @@
 
 Updated: 4 November 2026. Canonical project: `D:\Codex\Wrakeeb Launcher`.
 
-## Current local version 0.7.1
+## Current local version 0.8.0
+
+Settings → Appearance saves color mode and icon pack independently of the palette and the interface design. Profiles without a stored mode retain their original colors. System mode listens for Windows color changes in both webviews. The UI delegates keyboard navigation for the mode and icon options to Radix Radio Group and card sizing to Radix Slider.
+
+See [the appearance release notes](docs/VERIFICATION-v0.8.0.md) for provenance and verification. Preserve adjacent `release/data` when rolling back to the 0.7.1 executable under `Backups/before-v0.8.0-20261202`.
+
+## Previous appearance update 0.7.1
 
 - The contrast follow-up uses the active preset's foreground and surface for neutral buttons, including the tray's close and exit controls.
 

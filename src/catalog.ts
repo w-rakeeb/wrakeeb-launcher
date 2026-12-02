@@ -195,6 +195,8 @@ export interface Preferences {
   reduceMotion: boolean;
   rememberPage: boolean;
   theme?: "discord" | "wrakeeb" | "slate" | "light" | "obsidian" | "midnight" | "graphite" | SpecimenTheme;
+  colorMode?: "light" | "dark" | "system" | null;
+  iconPack?: "lucide" | "tabler" | "its-hover";
   customOrder?: string[];
   customAccent?: string | null;
   interfaceStyle?: "classic" | "claude";

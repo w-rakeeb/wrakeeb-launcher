@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity as ActivityIcon, Plus, Play, Package, Trash2 } from "lucide-react";
+import { Activity as ActivityIcon, Plus, Play, Package, Trash2 } from "./icons";
 import type { Activity } from "./catalog";
 const category = (action: string) => /uninstall|remove/i.test(action) ? "Removed" : /launch/i.test(action) ? "Launched" : /install/i.test(action) ? "Installed" : "Added";
 export default function ActivityTimeline({ activity, openLibrary }: { activity: Activity[]; openLibrary: () => void }) {

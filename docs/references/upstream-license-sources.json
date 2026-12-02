@@ -85,5 +85,40 @@
     "license": "OFL-1.1",
     "file": "src/assets/fonts/cal-sans-OFL.txt",
     "source": "https://github.com/google/fonts/blob/main/ofl/calsans/OFL.txt"
+  },
+  {
+    "component": "Its Hover",
+    "license": "Apache-2.0",
+    "file": "docs/references/upstream-licenses/its-hover.txt",
+    "source": "https://github.com/itshover/itshover/blob/cffa237b11252ca9897343e3a1a7cdb26d5032fc/LICENSE"
+  },
+  {
+    "component": "Tabler Icons",
+    "license": "MIT",
+    "file": "docs/references/upstream-licenses/tabler-icons.txt",
+    "source": "https://github.com/tabler/tabler-icons/blob/61253b1946364dd4bb187b423eb43ff5b52ed8fd/LICENSE"
+  },
+  {
+    "component": "Bencho",
+    "license": "MIT",
+    "file": "docs/references/upstream-licenses/bencho.txt",
+    "source": "https://github.com/cabralorenzo/bencho/blob/2702ce8f983519794a9268bb61abd8c282b66fa7/LICENSE"
+  },
+  {
+    "component": "beUI",
+    "license": "MIT",
+    "file": "docs/references/upstream-licenses/beui.txt",
+    "source": "https://github.com/starc007/ui-components/blob/main/LICENSE"
+  },
+  {
+    "component": "shadcn/ui",
+    "license": "MIT",
+    "file": "docs/references/upstream-licenses/shadcn-ui.txt",
+    "source": "https://github.com/shadcn-ui/ui/blob/main/LICENSE.md"
+  },
+  {
+    "component": "designs.here",
+    "file": "docs/references/upstream-licenses/designs-here.txt",
+    "source": "https://designs.here/licence/"
   }
 ]
