@@ -553,12 +553,16 @@ test("tray panel follows both designs and every theme without overflow", async (
       await expect(
         page.getByRole("button", { name: "Open library", exact: true }),
       ).toBeVisible();
-      await expect(
-        page.getByRole("button", {
-          name: "Exit Wrakeeb Launcher",
-          exact: true,
-        }),
-      ).toBeVisible();
+      const exit = page.getByRole("button", {
+        name: "Exit Wrakeeb Launcher",
+        exact: true,
+      });
+      await expect(exit).toBeVisible();
+      if (theme === "paper" || theme === "stone") {
+        const ink = await page.locator(".tray-panel").evaluate((el) => getComputedStyle(el).color);
+        await expect(exit).toHaveCSS("color", ink);
+        await expect(page.getByRole("button", { name: "Dismiss quick access" })).toHaveCSS("color", ink);
+      }
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

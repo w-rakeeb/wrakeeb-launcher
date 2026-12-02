@@ -1,4 +1,6 @@
-# Wrakeeb Launcher v0.7.0
+# Wrakeeb Launcher v0.7.0 and v0.7.1
+
+Version 0.7.1 corrects neutral button contrast on the new presets. The tray checks cover the Exit and Dismiss controls in Paper and Stone.
 
 The local Windows build retains the Original and Claude interface choices. Its theme and accent apply to both designs and the tray. Previous versions and their local rollback files remain available.
 

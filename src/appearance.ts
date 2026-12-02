@@ -59,6 +59,8 @@ export function applyAppearance(preferences?: Pick<Preferences, "theme" | "accen
     "--color-base-200": palette?.surface,
     "--color-base-300": palette?.raised,
     "--color-base-content": palette?.ink,
+    "--color-neutral": palette?.raised,
+    "--color-neutral-content": palette?.ink,
     "--color-primary": accent,
     "--color-accent": accent,
     "--color-primary-content": foreground,

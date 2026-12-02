@@ -2,7 +2,9 @@
 
 Updated: 4 November 2026. Canonical project: `D:\Codex\Wrakeeb Launcher`.
 
-## Current local version 0.7.0
+## Current local version 0.7.1
+
+- The contrast follow-up uses the active preset's foreground and surface for neutral buttons, including the tray's close and exit controls.
 
 - Settings → Appearance → Type and color contains six presets. Theme and interface design remain independent. The main window and tray use the same appearance settings.
 - Catalog filtering uses deferred rendering instead of the fixed search delay. Compact menus, catalog controls and project covers retain the existing navigation and workflows.

@@ -257,6 +257,10 @@ try {
   await page.screenshot({ path: join(root, "specimen-paper.png") });
   await call("show_tray_panel", { x: -550, y: 1100 });
   await expect(tray.locator("html")).toHaveAttribute("data-theme", "paper");
+  await expect(tray.getByRole("button", { name: "Exit Wrakeeb Launcher" }))
+    .toHaveCSS("color", "rgb(36, 35, 31)");
+  await expect(tray.getByRole("button", { name: "Dismiss quick access" }))
+    .toHaveCSS("color", "rgb(36, 35, 31)");
   await tray.screenshot({ path: join(root, "tray-paper.png") });
   await tray.keyboard.press("Escape");
   await pause(200);
