@@ -2,11 +2,18 @@
 
 Updated: 4 November 2026. Canonical project: `D:\Codex\Wrakeeb Launcher`.
 
-## Current follow-up — 0.6.2
+## Current local version 0.7.0
+
+- Settings → Appearance → Type and color contains six presets. Theme and interface design remain independent. The main window and tray use the same appearance settings.
+- Catalog filtering uses deferred rendering instead of the fixed search delay. Compact menus, catalog controls and project covers retain the existing navigation and workflows.
+- Rollback executable, library snapshot and checksums are in `Backups/before-v0.7.0-20261202`. Preserve the current adjacent `release/data` when replacing the executable.
+- Design references and verification are recorded in [v0.7.0 verification](docs/VERIFICATION-v0.7.0.md).
+
+## Previous follow-up v0.6.2
 
 The user continued in the intended chat and requested visible app uninstall/remove actions, Close for launched apps, moving the sidebar control into the top-left hamburger menu, a richer tray matching the supplied Dual Steam reference, and semantic popup/error colors. They clarified Close means **close launched apps**, not exit the launcher.
 
-- Current local version is 0.6.2; keep the same canonical identity, executable and library paths and both interface designs.
+- The previous local version was 0.6.2. Keep the same canonical identity, executable and library paths and both interface designs.
 - `processes.rs` retains handles for processes launched in the current launcher session, reports running instances and requests normal WM_CLOSE for their visible top-level windows. No force termination or PID-name wildcard matching. An app can cancel closing or use its own tray behavior. Untracked/external/restarted/handoff processes are not claimed as controlled.
 - App details show a management panel with separate Remove library link, managed Recycle Bin uninstall and Windows Installed apps actions. Running tracked apps block managed uninstall. Context menus include Close.
 - The sidebar toggle is under hamburger → Navigation in both designs; no separate Navigation row remains in the rail.

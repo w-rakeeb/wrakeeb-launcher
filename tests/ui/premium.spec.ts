@@ -175,7 +175,7 @@ test("cards stay equal, close stays inside, and drag order survives restart", as
   await expect(cards.nth(1).locator(".app-title")).toHaveText(firstName);
 });
 
-test("all darker themes save, and settings fit compact windows", async ({
+test("legacy and specimen themes save and fit compact windows", async ({
   page,
 }) => {
   await page.goto("/#settings");
@@ -184,14 +184,23 @@ test("all darker themes save, and settings fit compact windows", async ({
     ["Midnight", "midnight"],
     ["Graphite", "graphite"],
     ["Light", "light"],
+    ["Sage", "sage"],
+    ["Paper", "paper"],
+    ["Carbon", "carbon"],
+    ["Cobalt", "cobalt"],
+    ["Ember", "ember"],
+    ["Stone", "stone"],
   ]) {
     await page
       .getByRole("button", { name: `${name} theme`, exact: true })
       .click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", id);
+    await expect(page.getByRole("button", { name: `${name} theme`, exact: true }))
+      .toHaveAttribute("aria-pressed", "true");
   }
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "stone");
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   for (const width of [1440, 900, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -522,6 +531,12 @@ test("tray panel follows both designs and every theme without overflow", async (
       "midnight",
       "obsidian",
       "light",
+      "sage",
+      "paper",
+      "carbon",
+      "cobalt",
+      "ember",
+      "stone",
     ]) {
       await page.evaluate(
         async ({ interfaceStyle, theme }) => {

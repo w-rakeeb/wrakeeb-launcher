@@ -3021,16 +3021,16 @@ main#main {
 .file-checksum {
   color: #70caa1;
 }
-[data-theme="light"] .file-application,
-[data-theme="light"] .file-powershell {
+[data-color-mode="light"] .file-application,
+[data-color-mode="light"] .file-powershell {
   color: #215bc6;
 }
-[data-theme="light"] .file-script,
-[data-theme="light"] .file-checksum {
+[data-color-mode="light"] .file-script,
+[data-color-mode="light"] .file-checksum {
   color: #176b46;
 }
-[data-theme="light"] .file-archive,
-[data-theme="light"] .folder-color {
+[data-color-mode="light"] .file-archive,
+[data-color-mode="light"] .folder-color {
   color: #916500;
 }
 .logo-on-paper {

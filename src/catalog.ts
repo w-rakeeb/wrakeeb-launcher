@@ -1,3 +1,4 @@
+import type { SpecimenTheme } from "./appearance";
 import { projectMedia, type ProjectMedia } from "./projectMedia";
 
 export interface CatalogApp extends ProjectMedia {
@@ -193,7 +194,7 @@ export interface Preferences {
   compact: boolean;
   reduceMotion: boolean;
   rememberPage: boolean;
-  theme?: "discord" | "wrakeeb" | "slate" | "light" | "obsidian" | "midnight" | "graphite";
+  theme?: "discord" | "wrakeeb" | "slate" | "light" | "obsidian" | "midnight" | "graphite" | SpecimenTheme;
   customOrder?: string[];
   customAccent?: string | null;
   interfaceStyle?: "classic" | "claude";

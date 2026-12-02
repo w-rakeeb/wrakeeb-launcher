@@ -246,6 +246,20 @@ try {
     page.getByRole("heading", { name: "Settings", exact: true }),
   ).toBeVisible();
   const saved = (await call("get_snapshot")).store.preferences;
+  await page.getByRole("button", { name: "Paper theme", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
+  const font = await page.evaluate(async () =>
+    (await document.fonts.load('400 24px "Launcher Instrument Serif"'))[0]?.status,
+  );
+  assert.equal(font, "loaded", "Bundled Paper display font loads in WebView2");
+  await expect(page.getByRole("button", { name: "Paper theme", exact: true }))
+    .toHaveCSS("color", "rgb(36, 35, 31)");
+  await page.screenshot({ path: join(root, "specimen-paper.png") });
+  await call("show_tray_panel", { x: -550, y: 1100 });
+  await expect(tray.locator("html")).toHaveAttribute("data-theme", "paper");
+  await tray.screenshot({ path: join(root, "tray-paper.png") });
+  await tray.keyboard.press("Escape");
+  await pause(200);
   await call("save_preferences", {
     preferences: { ...saved, theme: "light", interfaceStyle: "classic" },
   });
@@ -292,9 +306,9 @@ try {
     JSON.stringify(
       {
         passed: true,
-        version: "0.6.2",
+        version: JSON.parse(await readFile("package.json", "utf8")).version,
         nativeTrayWindow: true,
-        trayThemes: ["discord", "light"],
+        trayThemes: ["discord", "paper", "light"],
         trayNavigation: true,
         trayCloseApp: true,
         escapeDismissal: true,
@@ -314,7 +328,7 @@ try {
       2,
     ),
   );
-  console.log("0.6.2 native controls passed on monitor 2.");
+  console.log("Native controls and theme persistence passed on monitor 2.");
 } finally {
   if (call) {
     await call("close_launched_application", { id: "qa-fixture" }).catch(

@@ -1,3 +1,4 @@
+import { applyAppearance } from "./appearance";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -32,10 +33,7 @@ export function TrayPanel() {
       command<RunningApp[]>("get_running_apps"),
       command<PackageStatus>("get_package_status"),
     ]);
-    document.documentElement.dataset.theme =
-      data.store.preferences.theme ?? "discord";
-    document.documentElement.dataset.interface =
-      data.store.preferences.interfaceStyle ?? "classic";
+    applyAppearance(data.store.preferences);
     setSnapshot(data);
     setRunning(processes);
     setTransfer(status);
@@ -136,7 +134,7 @@ export function TrayPanel() {
         </ul>
         {active.length > 0 && (
           <section className="tray-section">
-            <h2>RUNNING FROM LAUNCHER</h2>
+            <h2>Running from launcher</h2>
             {active.slice(0, 3).map(({ process, app }) => (
               <div className="tray-app" key={process.id}>
                 <div>
@@ -166,7 +164,7 @@ export function TrayPanel() {
         )}
         {recent.length > 0 && (
           <section className="tray-section">
-            <h2>RECENT APPLICATIONS</h2>
+            <h2>Recently launched</h2>
             <ul className="menu tray-menu">
               {recent.map((app) => (
                 <li key={app.id}>
@@ -188,7 +186,7 @@ export function TrayPanel() {
           </section>
         )}
         <section className="tray-section">
-          <h2>QUICK ACCESS</h2>
+          <h2>Quick access</h2>
           <ul className="menu tray-menu">
             <li>
               <button onClick={() => navigate("settings")}>

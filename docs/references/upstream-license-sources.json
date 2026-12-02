@@ -61,5 +61,29 @@
     "source": "https://www.mozilla.org/media/MPL/2.0/index.txt",
     "componentSource": "https://crates.io/crates/selectors/0.38.0",
     "file": "docs/references/upstream-licenses/selectors-MPL-2.0.txt"
+  },
+  {
+    "component": "Inter",
+    "license": "OFL-1.1",
+    "file": "src/assets/fonts/inter-OFL.txt",
+    "source": "https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt"
+  },
+  {
+    "component": "Geist",
+    "license": "OFL-1.1",
+    "file": "src/assets/fonts/geist-OFL.txt",
+    "source": "https://github.com/google/fonts/blob/main/ofl/geist/OFL.txt"
+  },
+  {
+    "component": "Instrument Serif",
+    "license": "OFL-1.1",
+    "file": "src/assets/fonts/instrument-serif-OFL.txt",
+    "source": "https://github.com/google/fonts/blob/main/ofl/instrumentserif/OFL.txt"
+  },
+  {
+    "component": "Cal Sans",
+    "license": "OFL-1.1",
+    "file": "src/assets/fonts/cal-sans-OFL.txt",
+    "source": "https://github.com/google/fonts/blob/main/ofl/calsans/OFL.txt"
   }
 ]

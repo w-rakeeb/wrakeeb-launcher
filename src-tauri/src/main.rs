@@ -530,7 +530,7 @@ fn validate_preferences(preferences: &Preferences) -> Result<(), String> {
         return Err("Choose a supported interface design.".into());
     }
     if ![
-        "discord", "wrakeeb", "slate", "light", "obsidian", "midnight", "graphite",
+        "discord", "wrakeeb", "slate", "light", "obsidian", "midnight", "graphite", "sage", "paper", "carbon", "cobalt", "ember", "stone",
     ]
     .contains(&preferences.theme.as_str())
         || !["default", "blue", "teal", "red", "amber"].contains(&preferences.accent.as_str())

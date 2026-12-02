@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { Preferences, Snapshot } from "./catalog";
 import { command, desktop } from "./bridge";
+import { specimenEntries } from "./appearance";
 import { preferenceDefaults } from "./preferences";
 import { APP_VERSION } from "./useLauncherUpdates";
 
@@ -64,7 +65,7 @@ export function SettingsView({
     if (!search.trim()) return;
     const term = search.toLowerCase();
     const choices = [
-      ["appearance", "theme interface design original claude color accent text size compact motion density"],
+      ["appearance", "theme interface design original claude color accent text size compact motion density sage paper carbon cobalt ember stone inter instrument serif geist satoshi cal sans general sans"],
       ["library", "library view sort filter card size linked"],
       ["downloads", "download install storage disk location folder package verification"],
       ["general", "window tray close minimize startup scan desktop shortcut notification about uninstall"],
@@ -78,7 +79,7 @@ export function SettingsView({
   const diagnostics = JSON.stringify({ application: "Wrakeeb Launcher", version: APP_VERSION, platform: navigator.platform, theme: prefs.theme, linkedApps: snapshot.store.apps.length, managedInstallations: snapshot.store.installations?.length ?? 0, activityRecords: snapshot.store.activity.length, online: navigator.onLine, dataStorage: "Local files; paths omitted from diagnostics", telemetry: false }, null, 2);
   return (
     <div className="settings-content">
-      <div className="settings-intro"><div><h2>Your launcher. Your workspace.</h2><p>Preferences apply instantly and stay on this PC.</p></div><label className="input settings-search"><Search size={16} /><input type="search" aria-label="Search settings" placeholder="Find a setting…" value={search} onChange={e => setSearch(e.target.value)} /></label></div>
+      <div className="settings-intro"><div><h2>Preferences</h2><p>Your choices are saved on this PC.</p></div><label className="input settings-search"><Search size={16} /><input type="search" aria-label="Search settings" placeholder="Find a setting…" value={search} onChange={e => setSearch(e.target.value)} /></label></div>
       <div
         className="tabs tabs-box settings-tabs"
         role="tablist"
@@ -139,12 +140,31 @@ export function SettingsView({
       >
         {tab === "appearance" ? (
           <>
+            <section className="settings-section specimen-section">
+              <div>
+                <h2>Type and color</h2>
+                <p>Choose a palette paired with its typeface.</p>
+              </div>
+              <div className="specimen-grid" role="group" aria-label="Type and color presets">
+                {specimenEntries.map(([id, preset]) => (
+                  <button key={id} type="button" className="btn specimen-card" aria-label={`${preset.name} theme`}
+                    aria-pressed={chosenTheme === id} disabled={busy || !desktop} onClick={() => change({ theme: id })}>
+                    <span className="specimen-swatch" style={{ background: preset.ground, color: preset.ink, fontFamily: preset.display ?? preset.font }} aria-hidden="true">
+                      <span>Aa</span>
+                      <i style={{ backgroundColor: preset.accent }} />
+                    </span>
+                    <span className="specimen-label"><strong>{preset.name}</strong><small>{preset.face}{id === "cobalt" || id === "stone" ? " · local" : ""}</small></span>
+                    {chosenTheme === id && <Check className="specimen-check" size={16} aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            </section>
             <section className="settings-section">
               <div><h2>Interface design</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({ interfaceStyle: "classic" })}>Reset to defaults</button><p>Two designs, one library. Switch instantly without changing your apps or color theme.</p></div>
               <div className="settings-panel interface-gallery" role="group" aria-label="Interface design">
                 {([
                   ["classic", "Original design", "Familiar neutral controls and project screenshot covers."],
-                  ["claude", "Claude design", "Brand coral, icon gradients and a refined launcher shell."],
+                  ["claude", "Claude design", "Coral accents and compact app artwork."],
                 ] as const).map(([id, name, description]) => <button key={id} className={`theme-choice interface-choice ${id === (prefs.interfaceStyle ?? "classic") ? "selected" : ""}`} aria-pressed={id === (prefs.interfaceStyle ?? "classic")} disabled={busy || !desktop} onClick={() => change({ interfaceStyle: id })}>
                   <span className={`interface-preview preview-${id}`} aria-hidden="true"><i /><span><b /><span><i /><i /><i /></span></span></span>
                   <strong>{name}{id === (prefs.interfaceStyle ?? "classic") ? <Check size={14} aria-hidden="true" /> : null}</strong><small>{description}</small>
@@ -154,7 +174,7 @@ export function SettingsView({
             <section className="settings-section">
               <div>
                 <h2>Theme</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({theme:"discord",accent:"default",customAccent:null})}>Reset to defaults</button>
-                <p>Choose the interface palette and accent color.</p>
+                <p>Choose a classic palette or set an accent for the current theme.</p>
               </div>
               <div className="settings-panel appearance-panel">
                 <div className="theme-gallery" role="group" aria-label="Theme previews">

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useDeferredValue,
   useRef,
   useState,
   type CSSProperties,
@@ -52,7 +53,7 @@ import { AppArtwork, AppGlyph, ProjectGallery } from "./AppArtwork";
 const SettingsView = lazy(() =>
   import("./SettingsView").then((module) => ({ default: module.SettingsView })),
 );
-import { accessibleAccent, accentForeground } from "./preferences";
+import { applyAppearance, isLightTheme, specimenEntries } from "./appearance";
 import { UpdateView, bytes } from "./UpdateView";
 
 import { APP_VERSION, useLauncherUpdates } from "./useLauncherUpdates";
@@ -125,57 +126,13 @@ export function App() {
       ? (snapshot.store.preferences.checkUpdatesOnStart ?? true)
       : undefined,
   );
+  const { theme, accent, customAccent, interfaceStyle } = snapshot?.store.preferences ?? {};
   useEffect(() => {
-    document.documentElement.dataset.interface =
-      snapshot?.store.preferences.interfaceStyle === "claude"
-        ? "claude"
-        : "classic";
-    document.documentElement.dataset.theme =
-      snapshot?.store.preferences.theme ?? "discord";
-    const accent = snapshot?.store.preferences.accent ?? "default";
-    const customAccent = snapshot?.store.preferences.customAccent;
-    const colors: Record<string, string> = {
-      blue: "#4055d6",
-      teal: "#087f72",
-      red: "#b93445",
-      amber: "#946000",
-    };
-    for (const token of ["--color-primary", "--color-accent"]) {
-      if (customAccent || colors[accent])
-        document.documentElement.style.setProperty(
-          token,
-          accessibleAccent(
-            customAccent || colors[accent],
-            snapshot?.store.preferences.theme ?? "discord",
-          ),
-        );
-      else document.documentElement.style.removeProperty(token);
-    }
-    for (const token of ["--color-primary-content", "--color-accent-content"]) {
-      if (customAccent || colors[accent]) {
-        const color = accessibleAccent(
-          customAccent || colors[accent],
-          snapshot?.store.preferences.theme ?? "discord",
-        );
-        document.documentElement.style.setProperty(
-          token,
-          accentForeground(color),
-        );
-      } else document.documentElement.style.removeProperty(token);
-    }
-  }, [
-    snapshot?.store.preferences.theme,
-    snapshot?.store.preferences.accent,
-    snapshot?.store.preferences.customAccent,
-    snapshot?.store.preferences.interfaceStyle,
-  ]);
+    applyAppearance({ theme, accent, customAccent, interfaceStyle });
+  }, [theme, accent, customAccent, interfaceStyle]);
   const [page, setPage] = useState<Page>(readPage);
   const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(query), 120);
-    return () => clearTimeout(timer);
-  }, [query]);
+  const deferredQuery = useDeferredValue(query);
   const [palette, setPalette] = useState(false);
   const [context, setContext] = useState<{
     id: string;
@@ -473,28 +430,25 @@ export function App() {
       notify("Preferences saved.");
     });
   }
-  const views = snapshot ? appViews(snapshot) : [];
+  const views = useMemo(() => snapshot ? appViews(snapshot) : [], [snapshot]);
   const linked = views.filter((app) => app.linked);
   const detected = views.filter((app) => app.available && !app.linked);
   const detail = views.find((app) => app.id === detailId);
   const removal = linked.find((app) => app.linked?.id === removeId);
-  const collection =
+  const hideLinked = snapshot?.store.preferences.hideLinked;
+  const collection = useMemo(() =>
     page === "library"
-      ? views.filter(
-          (app) =>
-            (filter === "Not installed" || app.linked || app.available) &&
-            (!snapshot?.store.preferences.hideLinked ||
-              !app.linked ||
-              app.installed),
-        )
-      : views;
+      ? views.filter(app =>
+          (filter === "Not installed" || app.linked || app.available) &&
+          (!hideLinked || !app.linked || app.installed))
+      : views,
+    [page, views, filter, hideLinked],
+  );
   const effectiveSort = snapshot?.store.preferences.librarySort ?? sort;
-  const displayed = filterApps(
-    collection,
-    debouncedQuery,
-    filter,
-    effectiveSort,
-    snapshot?.store.preferences.customOrder,
+  const customOrder = snapshot?.store.preferences.customOrder;
+  const displayed = useMemo(
+    () => filterApps(collection, deferredQuery, filter, effectiveSort, customOrder),
+    [collection, deferredQuery, filter, effectiveSort, customOrder],
   );
   async function reorder(source: string, target: string) {
     if (source === target || !snapshot || busy) return;
@@ -588,7 +542,7 @@ export function App() {
       run: () =>
         void preferences({
           theme:
-            snapshot?.store.preferences.theme === "light" ? "discord" : "light",
+            isLightTheme(snapshot?.store.preferences.theme ?? "discord") ? "discord" : "light",
         }),
     },
   ];
@@ -951,11 +905,9 @@ export function App() {
                     {page === "discover" && !query && filter === "All apps" && (
                       <section className="discover-feature">
                         <div>
-                          <span>From the Wrakeeb collection</span>
-                          <h2>A little more room for your ideas.</h2>
+                          <h2>StickyN</h2>
                           <p>
-                            StickyN keeps notes close to your work. Explore the
-                            app, see its workspace, and choose a release.
+                            Keep desktop notes alongside your work.
                           </p>
                           <button
                             className="btn btn-primary"
@@ -988,8 +940,7 @@ export function App() {
                           aria-label="Recently used"
                         >
                           <div className="section-heading">
-                            <h2>Continue where you left off</h2>
-                            <span>Recently launched</span>
+                            <h2>Recently launched</h2>
                           </div>
                           <div>
                             {recentApps.map((app) => (
@@ -1095,8 +1046,9 @@ export function App() {
                             </select>
                             <ChevronDown size={12} aria-hidden="true" />
                           </label>
-                          <div className="view-switch">
+                          <div className="view-switch join" role="group" data-slot="button-group" aria-label="Library view">
                             <button
+                              className="btn btn-sm join-item"
                               aria-label="Grid view"
                               aria-pressed={!list}
                               onClick={() => {
@@ -1108,6 +1060,7 @@ export function App() {
                               <Grid2X2 size={16} />
                             </button>
                             <button
+                              className="btn btn-sm join-item"
                               aria-label="List view"
                               aria-pressed={list}
                               onClick={() => {
@@ -1188,6 +1141,7 @@ export function App() {
                                           Midnight
                                         </option>
                                         <option value="obsidian">AMOLED</option>
+                                        {specimenEntries.map(([id, preset]) => <option key={id} value={id}>{preset.name}</option>)}
                                       </select>
                                     </label>
                                   </li>
@@ -1796,8 +1750,8 @@ export function App() {
             role="menu"
             aria-label={`${contextApp.name} actions`}
             style={{
-              left: Math.min(context.x, innerWidth - 248),
-              top: Math.min(context.y, innerHeight - 320),
+              left: Math.max(8, Math.min(context.x, innerWidth - 248)),
+              top: Math.max(8, Math.min(context.y, innerHeight - 360)),
             }}
             onKeyDown={(event) => {
               if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
