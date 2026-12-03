@@ -1,6 +1,6 @@
 export const preferenceDefaults = {
   compact: false, reduceMotion: false, rememberPage: true, interfaceStyle: "classic", theme: "discord", accent: "default", customAccent: null,
-  colorMode: null, iconPack: "lucide",
+  paletteOverride: null, typefaceOverride: null, colorMode: null, iconPack: "lucide",
   sidebarCollapsed: false, libraryView: "grid", libraryFilter: "All apps", librarySort: "name", cardSize: 260,
   hideLinked: false, onboardingComplete: false, notifications: true, closeToTray: false, minimizeToTray: false,
   scanOnStart: true, scanDownloads: true, recordActivity: true, largeText: false, checkUpdatesOnStart: true,

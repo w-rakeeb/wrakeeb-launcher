@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type SyntheticEvent } from "react";
 import { ArrowLeft, Menu } from "./icons";
 import { WindowControls } from "./WindowControls";
 export interface MenuAction {
@@ -32,7 +32,7 @@ export function AppMenu({
       }
     };
     const keyboard = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && root.current?.querySelector(".desktop-menus.is-expanded")) {
         setExpanded(false);
         root.current?.querySelector<HTMLButtonElement>(".menu-toggle")?.focus();
         root.current
@@ -65,6 +65,29 @@ export function AppMenu({
       document.removeEventListener("keydown", keyboard);
     };
   }, []);
+  function closeOtherMenus(event: SyntheticEvent<HTMLDetailsElement>) {
+    const opened = event.currentTarget;
+    if (!opened.open) return;
+    root.current?.querySelectorAll("details").forEach((menu) => {
+      if (menu !== opened) menu.open = false;
+    });
+  }
+
+  function moveMenuFocus(event: ReactKeyboardEvent<HTMLDetailsElement>) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const menu = event.currentTarget;
+    menu.open = true;
+    const buttons = Array.from(menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
+    if (!buttons.length) return;
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const direction = event.key === "ArrowUp" ? -1 : 1;
+    const next = event.key === "Home" ? 0
+      : event.key === "End" ? buttons.length - 1
+      : current === -1 ? (direction === 1 ? 0 : buttons.length - 1)
+      : (current + direction + buttons.length) % buttons.length;
+    buttons[next].focus();
+  }
   return (
     <header className="app-menubar" data-tauri-drag-region ref={root}>
       <button
@@ -88,7 +111,7 @@ export function AppMenu({
         aria-label="Application menu"
         className={`desktop-menus ${expanded ? "is-expanded" : ""}`}
       >
-        <details className="dropdown navigation-menu" data-menu="navigation">
+        <details className="dropdown navigation-menu" data-menu="navigation" onToggle={closeOtherMenus} onKeyDown={moveMenuFocus}>
           <summary>Navigation</summary>
           <ul
             className="dropdown-content menu menu-sm"
@@ -113,36 +136,8 @@ export function AppMenu({
             key={name}
             data-menu={name.toLowerCase()}
             className="dropdown"
-            onToggle={(event) => {
-              if (event.currentTarget.open)
-                root.current?.querySelectorAll("details").forEach((item) => {
-                  if (item !== event.currentTarget) item.open = false;
-                });
-            }}
-            onKeyDown={(event) => {
-              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
-                return;
-              event.preventDefault();
-              event.currentTarget.open = true;
-              const buttons = Array.from(
-                event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                  "button:not(:disabled)",
-                ),
-              );
-              const current = buttons.indexOf(
-                document.activeElement as HTMLButtonElement,
-              );
-              const next =
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? buttons.length - 1
-                    : (current +
-                        (event.key === "ArrowUp" ? -1 : 1) +
-                        buttons.length) %
-                      buttons.length;
-              buttons[next]?.focus();
-            }}
+            onToggle={closeOtherMenus}
+            onKeyDown={moveMenuFocus}
           >
             <summary>{name}</summary>
             <ul

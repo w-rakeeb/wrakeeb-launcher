@@ -36,6 +36,8 @@ struct Preferences {
     remember_page: bool,
     theme: String,
     color_mode: Option<String>,
+    palette_override: Option<String>,
+    typeface_override: Option<String>,
     icon_pack: String,
     interface_style: String,
     download_directory: Option<String>,
@@ -67,6 +69,8 @@ impl Default for Preferences {
             remember_page: true,
             theme: "discord".into(),
             color_mode: None,
+            palette_override: None,
+            typeface_override: None,
             icon_pack: "lucide".into(),
             interface_style: "classic".into(),
             download_directory: None,
@@ -533,10 +537,15 @@ fn validate_preferences(preferences: &Preferences) -> Result<(), String> {
     if !["classic", "claude"].contains(&preferences.interface_style.as_str()) {
         return Err("Choose a supported interface design.".into());
     }
-    if ![
-        "discord", "wrakeeb", "slate", "light", "obsidian", "midnight", "graphite", "sage", "paper", "carbon", "cobalt", "ember", "stone",
-    ]
-    .contains(&preferences.theme.as_str())
+    const THEMES: [&str; 13] = [
+        "discord", "wrakeeb", "slate", "light", "obsidian", "midnight", "graphite",
+        "sage", "paper", "carbon", "cobalt", "ember", "stone",
+    ];
+    if !THEMES.contains(&preferences.theme.as_str())
+        || preferences.palette_override.as_deref().is_some_and(|palette| !THEMES.contains(&palette))
+        || preferences.typeface_override.as_deref().is_some_and(|face| {
+            !["system", "sage", "paper", "carbon", "cobalt", "ember", "stone"].contains(&face)
+        })
         || !["default", "blue", "teal", "red", "amber"].contains(&preferences.accent.as_str())
     {
         return Err("Choose a supported theme.".into());
@@ -879,10 +888,18 @@ mod tests {
     #[test]
     fn appearance_preferences_round_trip_and_validate() {
         let mut prefs: Preferences =
-            serde_json::from_str(r#"{"theme":"paper","colorMode":"system","iconPack":"tabler"}"#).unwrap();
+            serde_json::from_str(r#"{"theme":"paper","colorMode":"system","iconPack":"tabler","paletteOverride":"carbon","typefaceOverride":"ember"}"#).unwrap();
         assert!(validate_preferences(&prefs).is_ok());
         let value = serde_json::to_value(&prefs).unwrap();
         assert_eq!(value["colorMode"], "system");
+        assert_eq!(value["paletteOverride"], "carbon");
+        assert_eq!(value["typefaceOverride"], "ember");
+        prefs.palette_override = Some("invalid".into());
+        assert!(validate_preferences(&prefs).is_err());
+        prefs.palette_override = None;
+        prefs.typeface_override = Some("invalid".into());
+        assert!(validate_preferences(&prefs).is_err());
+        prefs.typeface_override = None;
         assert_eq!(value["iconPack"], "tabler");
         prefs.color_mode = Some("invalid".into());
         assert!(validate_preferences(&prefs).is_err());

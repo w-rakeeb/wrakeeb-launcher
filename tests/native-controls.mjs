@@ -275,6 +275,18 @@ try {
   await tray.screenshot({ path: join(root, "tray-paper.png") });
   await tray.keyboard.press("Escape");
   await pause(200);
+  await page.getByRole("radio", { name: "Dark", exact: true }).click();
+  await page.getByLabel("Palette", { exact: true }).selectOption("carbon");
+  await page.getByLabel("Typeface", { exact: true }).selectOption("ember");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "carbon");
+  await expect(page.locator("html")).toHaveAttribute("data-preset", "paper");
+  await page.screenshot({ path: join(root, "mixed-appearance.png") });
+  await call("show_tray_panel", { x: -550, y: 1100 });
+  await expect(tray.locator("html")).toHaveAttribute("data-theme", "carbon");
+  await expect(tray.locator("html")).toHaveAttribute("data-color-mode", "dark");
+  await expect(tray.locator(".tray-panel")).toHaveCSS("background-color", "rgb(22, 25, 30)");
+  await tray.keyboard.press("Escape");
+  await pause(200);
   await page.getByRole("radio", { name: "Its Hover", exact: true }).click();
   await expect.poll(async () => (await call("get_snapshot")).store.preferences.iconPack).toBe("its-hover");
   await call("show_tray_panel", { x: -550, y: 1100 });

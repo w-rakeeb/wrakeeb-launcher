@@ -76,7 +76,7 @@ it("installed/linked filters and size/addition sorts use real app records", () =
   expect(filterApps(apps, "", "Not installed", "name").every(a => !a.linked && !a.available)).toBe(true);
 });
 
-import { accessibleAccent, accentForeground, contrast } from "../src/preferences";
+import { accessibleAccent, accentForeground, contrast, luminance } from "../src/preferences";
 it("custom and preset accents retain AA text contrast against each theme", () => {
   for (const [theme,background] of [["discord","#1d1f23"],["graphite","#242629"],["midnight","#1c2633"],["obsidian","#101113"],["light","#ffffff"]]) {
     for (const requested of ["#ffffff","#000000","#4055d6","#ed776a","#087f72"]) expect(contrast(accessibleAccent(requested, theme),background)).toBeGreaterThanOrEqual(4.5);
@@ -94,4 +94,23 @@ it("notice paging preserves every byte and line across boundaries", () => {
 
 it("custom accent buttons keep AA foreground contrast at the light/dark crossover", () => {
   for (const hex of ["#767676", "#777777", "#000000", "#ffffff", "#ed776a"]) expect(contrast(hex, accentForeground(hex))).toBeGreaterThanOrEqual(4.5);
+});
+import { specimenEntries } from "../src/appearance";
+
+it("keeps all specimen surfaces, text and actions legible in both modes", () => {
+  for (const [name, specimen] of specimenEntries) {
+    const darkSurfaces = [specimen.dark.ground, specimen.dark.surface, specimen.dark.raised];
+    expect(luminance(specimen.dark.ground), name).toBeLessThan(0.01);
+    expect(luminance(specimen.light.ground), name).toBeGreaterThan(0.8);
+    expect(darkSurfaces.map(luminance), name).toEqual(darkSurfaces.map(luminance).sort((a, b) => a - b));
+    for (const mode of ["light", "dark"] as const) {
+      const colors = specimen[mode];
+      for (const surface of [colors.ground, colors.surface, colors.raised]) {
+        for (const text of [colors.ink, colors.muted, colors.accent]) {
+          expect(contrast(surface, text), name + " " + mode).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      expect(contrast(colors.accent, accentForeground(colors.accent))).toBeGreaterThanOrEqual(4.5);
+    }
+  }
 });

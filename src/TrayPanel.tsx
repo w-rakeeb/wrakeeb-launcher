@@ -18,7 +18,7 @@ import { command, getSnapshot } from "./bridge";
 import type { Snapshot } from "./catalog";
 import type { RunningApp } from "./useRunningApps";
 import type { PackageStatus } from "./usePackages";
-import brandLogo from "./assets/brand/wrakeeb.png";
+import brandLogo from "./assets/brand/launcher-r.svg";
 import { version } from "../package.json";
 import { listen } from "@tauri-apps/api/event";
 

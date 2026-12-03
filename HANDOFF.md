@@ -1,8 +1,14 @@
 # Wrakeeb Launcher — chat handoff and current direction
 
-Updated: 4 November 2026. Canonical project: `D:\Codex\Wrakeeb Launcher`.
+Updated 3 December 2026. Canonical project: `D:\Codex\Wrakeeb Launcher`.
 
-## Current local version 0.8.0
+## Current local version 0.9.0
+
+- Settings → Appearance separates theme preset, color mode, palette, typeface, accent, interface design, and icon pack. The selected preset is retained when using a palette or typeface from another preset. Reset overrides clears palette, typeface and accent choices.
+- Existing settings files remain compatible. The main window and tray share appearance tokens, including the selected typeface, and the launcher uses the R mark from the bio website. The demo project keeps its own artwork.
+- The original executable and live profile backup are under `Backups/before-v0.9.0-20261203`. See [the v0.9.0 notes](docs/VERIFICATION-v0.9.0.md).
+
+## Previous appearance update 0.8.0
 
 Settings → Appearance saves color mode and icon pack independently of the palette and the interface design. Profiles without a stored mode retain their original colors. System mode listens for Windows color changes in both webviews. The UI delegates keyboard navigation for the mode and icon options to Radix Radio Group and card sizing to Radix Slider.
 

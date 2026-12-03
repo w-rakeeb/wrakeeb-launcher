@@ -190,11 +190,15 @@ export interface LinkedApp {
   addedAt: number;
   lastLaunched: number | null;
 }
+export type ThemeId = "discord" | "wrakeeb" | "slate" | "light" | "obsidian" | "midnight" | "graphite" | SpecimenTheme;
+
 export interface Preferences {
   compact: boolean;
   reduceMotion: boolean;
   rememberPage: boolean;
-  theme?: "discord" | "wrakeeb" | "slate" | "light" | "obsidian" | "midnight" | "graphite" | SpecimenTheme;
+  theme?: ThemeId;
+  paletteOverride?: ThemeId | null;
+  typefaceOverride?: SpecimenTheme | "system" | null;
   colorMode?: "light" | "dark" | "system" | null;
   iconPack?: "lucide" | "tabler" | "its-hover";
   customOrder?: string[];

@@ -59,7 +59,7 @@ import { useAppearance, specimenEntries } from "./appearance";
 import { UpdateView, bytes } from "./UpdateView";
 
 import { APP_VERSION, useLauncherUpdates } from "./useLauncherUpdates";
-import brandLogo from "./assets/brand/wrakeeb.png";
+import brandLogo from "./assets/brand/launcher-r.svg";
 import { usePackages, type PackageController } from "./usePackages";
 import { noticePages } from "./notices";
 import type { PaletteAction } from "./CommandPalette";
@@ -426,7 +426,6 @@ export function App() {
       if (patch.libraryFilter) setFilter(patch.libraryFilter);
       if (patch.cardSize) setCardSize(patch.cardSize);
       setSettingsSaved(true);
-      notify("Preferences saved.");
     });
   }
   const views = useMemo(() => snapshot ? appViews(snapshot) : [], [snapshot]);
@@ -654,7 +653,7 @@ export function App() {
         <aside className="sidebar" aria-label="Main navigation">
           <div className="brand">
             <span className="brand-badge">
-              <img src={brandLogo} alt="Wrakeeb brand" />
+              <img src={brandLogo} alt="" />
             </span>
             <div>
               <strong>Wrakeeb</strong>
@@ -697,6 +696,7 @@ export function App() {
             <button
               className={`nav-item ${page === "settings" ? "active" : ""}`}
               aria-label="Settings"
+              aria-current={page === "settings" ? "page" : undefined}
               onClick={() => navigate("settings")}
             >
               <Settings2 size={18} aria-hidden="true" />
@@ -736,7 +736,7 @@ export function App() {
                 <input
                   ref={searchRef}
                   aria-label="Search applications"
-                  placeholder="Find an app..."
+                  placeholder="Search apps…"
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
@@ -858,47 +858,49 @@ export function App() {
               />
             ) : (
               <>
-                <div className="page-heading">
-                  <div>
-                    <h1>{pageTitle}</h1>
-                    <p>{headings[page][1]}</p>
+                {page !== "settings" && (
+                  <div className="page-heading">
+                    <div>
+                      <h1>{pageTitle}</h1>
+                      <p>{headings[page][1]}</p>
+                    </div>
+                    {page === "discover" && (
+                      <span className="collection-note">
+                        {catalog.length} projects in the collection
+                      </span>
+                    )}
+                    {(page === "library" || page === "discover") && (
+                      <button
+                        className="btn btn-sm scan-button"
+                        onClick={() => void scan()}
+                        disabled={scanning || !desktop}
+                      >
+                        <RefreshCw size={15} className={scanning ? "spin" : ""} />
+                        {scanning ? "Scanning…" : "Scan installed apps"}
+                      </button>
+                    )}
+                    {page === "library" && (
+                      <button
+                        className="btn btn-sm btn-ghost refresh-button"
+                        aria-label="Refresh library"
+                        disabled={!!busy}
+                        onClick={() =>
+                          void perform(
+                            "refresh",
+                            async () => {},
+                            "Library refreshed.",
+                          )
+                        }
+                      >
+                        <RefreshCw
+                          size={15}
+                          className={busy === "refresh" ? "spin" : ""}
+                        />
+                        <span className="button-label">Refresh</span>
+                      </button>
+                    )}
                   </div>
-                  {page === "discover" && (
-                    <span className="collection-note">
-                      {catalog.length} projects in the collection
-                    </span>
-                  )}
-                  {(page === "library" || page === "discover") && (
-                    <button
-                      className="btn btn-sm scan-button"
-                      onClick={() => void scan()}
-                      disabled={scanning || !desktop}
-                    >
-                      <RefreshCw size={15} className={scanning ? "spin" : ""} />
-                      {scanning ? "Scanning…" : "Scan installed apps"}
-                    </button>
-                  )}
-                  {page === "library" && (
-                    <button
-                      className="btn btn-sm btn-ghost refresh-button"
-                      aria-label="Refresh library"
-                      disabled={!!busy}
-                      onClick={() =>
-                        void perform(
-                          "refresh",
-                          async () => {},
-                          "Library refreshed.",
-                        )
-                      }
-                    >
-                      <RefreshCw
-                        size={15}
-                        className={busy === "refresh" ? "spin" : ""}
-                      />
-                      <span className="button-label">Refresh</span>
-                    </button>
-                  )}
-                </div>
+                )}
                 {page === "library" || page === "discover" ? (
                   <>
                     {page === "discover" && !query && filter === "All apps" && (

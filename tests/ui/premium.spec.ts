@@ -332,7 +332,7 @@ test("settings search, valid custom accents, reset and import confirmation are w
   await page.goto("/#settings");
   await page.getByLabel("Search settings", { exact: true }).fill("accent");
   await expect(
-    page.getByRole("heading", { name: "Theme", exact: true }),
+    page.getByRole("heading", { name: "Customize theme", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Library & motion", exact: true }),
@@ -627,4 +627,55 @@ test("icon pack previews switch the launcher and persist, and the card size slid
   await expect(slider).toHaveAttribute("aria-valuenow", "360");
   await page.goto("/?reopen=1#discover");
   await expect(slider).toHaveAttribute("aria-valuenow", "360");
+});
+
+test("palette, typeface and layout overrides compose, persist, and reach the tray", async ({ page }) => {
+  await page.goto("/#settings");
+  const root = page.locator("html");
+  await page.getByRole("button", { name: "Paper theme", exact: true }).click();
+  await page.getByRole("radio", { name: "Dark", exact: true }).click();
+  await expect(root).toHaveAttribute("data-display", "serif");
+  await expect.poll(() => root.evaluate((el) => el.style.getPropertyValue("--color-base-100"))).toBe("#0e0f11");
+  await page.getByLabel("Palette", { exact: true }).selectOption("carbon");
+  await expect(root).toHaveAttribute("data-theme", "carbon");
+  await expect(root).toHaveAttribute("data-preset", "paper");
+  await expect(root).toHaveAttribute("data-display", "serif");
+  await page.getByLabel("Typeface", { exact: true }).selectOption("carbon");
+  await page.getByRole("button", { name: "Claude design", exact: true }).click();
+  await expect(root).toHaveAttribute("data-interface", "claude");
+  await expect.poll(() => root.evaluate((el) => el.style.getPropertyValue("--launcher-font"))).toBe("Launcher Geist");
+  await expect(page.locator(".sidebar")).toHaveCSS("font-family", /Launcher Geist/);
+  await expect(root).toHaveAttribute("data-display", "sans");
+  await page.reload();
+  await expect(page.getByLabel("Palette", { exact: true })).toHaveValue("carbon");
+  await expect(page.getByLabel("Typeface", { exact: true })).toHaveValue("carbon");
+  await page.goto("/?check=tray#tray");
+  await expect(root).toHaveAttribute("data-theme", "carbon");
+  await expect(root).toHaveAttribute("data-preset", "paper");
+  await expect(root).toHaveAttribute("data-display", "sans");
+  await expect(root).toHaveAttribute("data-interface", "claude");
+  await page.goto("/?check=reset#settings");
+  await page.getByRole("button", { name: "Reset overrides", exact: true }).click();
+  await expect(root).toHaveAttribute("data-theme", "paper");
+  await expect(root).toHaveAttribute("data-display", "serif");
+  await expect(root).toHaveAttribute("data-interface", "claude");
+  await expect(root).toHaveAttribute("data-color-mode", "dark");
+});
+
+test("caption menu keyboard focus stays local to the menu", async ({ page }) => {
+  await page.goto("/#settings");
+  const search = page.getByRole("searchbox", { name: "Search settings" });
+  await search.focus();
+  await search.press("Escape");
+  await expect(search).toBeFocused();
+  const menu = page.getByRole("button", { name: "Application menu", exact: true });
+  await menu.click();
+  const navigation = page.locator(".navigation-menu > summary");
+  await navigation.focus();
+  await navigation.press("ArrowDown");
+  const collapse = page.getByRole("button", { name: "Collapse sidebar", exact: true });
+  await expect(collapse).toBeFocused();
+  await collapse.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
 });

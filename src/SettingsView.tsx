@@ -9,17 +9,10 @@ import {
   Library,
   Wrench,
   Search,
-  Sun,
-  Moon,
-  Monitor,
-  Download,
-  IconPackContext,
 } from "./icons";
 import type { Preferences, Snapshot } from "./catalog";
 import { command, desktop } from "./bridge";
-import { presetPalette, resolveColorMode, specimenEntries } from "./appearance";
-import { ChoiceGroup, ChoiceItem, ModeChoiceGroup } from "./AppearanceControls";
-import { AppearanceButton } from "./AppearanceButton";
+import { AppearanceSettings } from "./AppearanceSettings";
 import { preferenceDefaults } from "./preferences";
 import { APP_VERSION } from "./useLauncherUpdates";
 
@@ -58,7 +51,6 @@ export function SettingsView({
   const [confirmClear, setConfirmClear] = useState(false);
   const prefs = snapshot.store.preferences;
   const [search, setSearch] = useState("");
-  const [accentInput, setAccentInput] = useState(prefs.customAccent ?? "");
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmImport, setConfirmImport] = useState(false);
   const [capacity, setCapacity] = useState<{ available: number; total: number }>();
@@ -67,15 +59,12 @@ export function SettingsView({
   const [copyError, setCopyError] = useState(false);
   const [hasSearchMatch, setHasSearchMatch] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
-  const chosenTheme = prefs.theme === "wrakeeb" ? "discord" : prefs.theme === "slate" ? "midnight" : prefs.theme ?? "discord";
-  const colorMode = prefs.colorMode ?? resolveColorMode(chosenTheme, undefined, systemDark);
-  useEffect(() => setAccentInput(prefs.customAccent ?? ""), [prefs.customAccent]);
   useEffect(() => { if (tab !== "downloads" || !desktop) return; let active = true; command<{available:number;total:number}>("storage_capacity").then(value => { if(active && value) setCapacity(value); }).catch(() => { if(active) setCapacityError("Disk capacity unavailable."); }); return () => { active = false; }; }, [tab, snapshot.installDirectory]);
   useEffect(() => {
     if (!search.trim()) return;
     const term = search.toLowerCase();
     const choices = [
-      ["appearance", "theme color mode light dark system icon pack lucide tabler its hover interface design original claude color accent text size compact motion density sage paper carbon cobalt ember stone inter instrument serif geist satoshi cal sans general sans"],
+      ["appearance", "theme palette typeface typography style color mode light dark system icon pack lucide tabler its hover interface design original claude color accent text size compact motion density sage paper carbon cobalt ember stone inter instrument serif geist satoshi cal sans general sans"],
       ["library", "library view sort filter card size linked"],
       ["downloads", "download install storage disk location folder package verification"],
       ["general", "window tray close minimize startup scan desktop shortcut notification about uninstall"],
@@ -85,11 +74,20 @@ export function SettingsView({
     const match = choices.find(([, words]) => words.includes(term)); if (match) setTab(match[0]);
   }, [search]);
   useEffect(() => { const sections = Array.from(panelRef.current?.querySelectorAll<HTMLElement>(".settings-section") ?? []); sections.forEach(section => { section.hidden = !!search.trim() && !section.textContent?.toLowerCase().includes(search.trim().toLowerCase()); }); setHasSearchMatch(sections.some(section => !section.hidden)); }, [tab, search]);
-  const validAccent = !accentInput || /^#[0-9a-f]{6}$/i.test(accentInput);
   const diagnostics = JSON.stringify({ application: "Wrakeeb Launcher", version: APP_VERSION, platform: navigator.platform, theme: prefs.theme, linkedApps: snapshot.store.apps.length, managedInstallations: snapshot.store.installations?.length ?? 0, activityRecords: snapshot.store.activity.length, online: navigator.onLine, dataStorage: "Local files; paths omitted from diagnostics", telemetry: false }, null, 2);
   return (
     <div className="settings-content">
-      <div className="settings-intro"><div><h2>Preferences</h2><p>Your choices are saved on this PC.</p></div><label className="input settings-search"><Search size={16} /><input type="search" aria-label="Search settings" placeholder="Find a setting…" value={search} onChange={e => setSearch(e.target.value)} /></label></div>
+      <div className="settings-title">
+        <h1>Settings</h1>
+        <div className="settings-title-actions">
+          {saved && <span className="settings-saved" role="status"><Check size={14} />Preferences saved.</span>}
+          <label className="input settings-search">
+            <Search size={16} aria-hidden="true" />
+            <input type="search" aria-label="Search settings" placeholder="Find a setting…" value={search}
+              onChange={(event) => setSearch(event.target.value)} />
+          </label>
+        </div>
+      </div>
       <div
         className="tabs tabs-box settings-tabs"
         role="tablist"
@@ -150,113 +148,7 @@ export function SettingsView({
       >
         {tab === "appearance" ? (
           <>
-            <section className="settings-section specimen-section">
-              <div className="specimen-heading">
-                <div><h2>Type and color</h2><p>Choose a palette and a color mode.</p></div>
-                <ModeChoiceGroup className="join mode-options" aria-label="Color mode" value={colorMode}
-                  disabled={!desktop}
-                  onValueChange={(value) => change({ colorMode: value as Preferences["colorMode"] })}>
-                  {([["light", "Light", Sun], ["dark", "Dark", Moon], ["system", "System", Monitor]] as const)
-                    .map(([value, label, Icon]) => (
-                      <ChoiceItem key={value} className="btn btn-sm join-item" value={value} disabled={busy}
-                        onClick={() => { if (!prefs.colorMode && colorMode === value) change({ colorMode: value }); }}>
-                        <Icon size={15} aria-hidden="true" />{label}
-                      </ChoiceItem>
-                    ))}
-                </ModeChoiceGroup>
-              </div>
-              <div className="specimen-grid" role="group" aria-label="Type and color presets">
-                {specimenEntries.map(([id, preset]) => {
-                  const palette = presetPalette(id, resolveColorMode(id, prefs.colorMode, systemDark) === "light");
-                  const other = presetPalette(id, !palette.light);
-                  return (
-                    <AppearanceButton key={id} className="btn specimen-card" aria-label={preset.name + " theme"}
-                      reduceMotion={prefs.reduceMotion} aria-pressed={chosenTheme === id} disabled={busy || !desktop}
-                      onClick={() => change({ theme: id })}>
-                      <span className="specimen-swatch" style={{ background: palette.ground, color: palette.ink, fontFamily: preset.display ?? preset.font }} aria-hidden="true">
-                        <span>Aa</span>
-                        <span className="specimen-dots">
-                          <i style={{ backgroundColor: other.ground }} />
-                          <i style={{ backgroundColor: palette.accent }} />
-                        </span>
-                      </span>
-                      <span className="specimen-label"><strong>{preset.name}</strong><small>{preset.face}{id === "cobalt" || id === "stone" ? " · local" : ""}</small></span>
-                      {chosenTheme === id && <Check className="specimen-check" size={16} aria-hidden="true" />}
-                    </AppearanceButton>
-                  );
-                })}
-              </div>
-            </section>
-            <section className="settings-section">
-              <div><h2>Icon pack</h2><p>Choose the icons used in the launcher and tray.</p></div>
-              <ChoiceGroup className="icon-pack-grid" aria-label="Icon pack" value={prefs.iconPack ?? "lucide"}
-                disabled={!desktop}
-                onValueChange={(value) => change({ iconPack: value as Preferences["iconPack"] })}>
-                {([["lucide", "Lucide"], ["tabler", "Tabler"], ["its-hover", "Its Hover"]] as const).map(([pack, name]) => (
-                  <ChoiceItem key={pack} className="btn icon-pack-option" value={pack} disabled={busy}>
-                    <IconPackContext.Provider value={pack}>
-                      <span className="icon-pack-sample" aria-hidden="true">
-                        <Library size={20} /><Search size={20} /><Download size={20} /><Settings2 size={20} />
-                      </span>
-                    </IconPackContext.Provider>
-                    <span>{name}</span>
-                  </ChoiceItem>
-                ))}
-              </ChoiceGroup>
-            </section>
-            <section className="settings-section">
-              <div><h2>Interface design</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({ interfaceStyle: "classic" })}>Reset to defaults</button><p>Two designs, one library. Switch instantly without changing your apps or color theme.</p></div>
-              <div className="settings-panel interface-gallery" role="group" aria-label="Interface design">
-                {([
-                  ["classic", "Original design", "Familiar neutral controls and project screenshot covers."],
-                  ["claude", "Claude design", "Coral accents and compact app artwork."],
-                ] as const).map(([id, name, description]) => <button key={id} className={`theme-choice interface-choice ${id === (prefs.interfaceStyle ?? "classic") ? "selected" : ""}`} aria-pressed={id === (prefs.interfaceStyle ?? "classic")} disabled={busy || !desktop} onClick={() => change({ interfaceStyle: id })}>
-                  <span className={`interface-preview preview-${id}`} aria-hidden="true"><i /><span><b /><span><i /><i /><i /></span></span></span>
-                  <strong>{name}{id === (prefs.interfaceStyle ?? "classic") ? <Check size={14} aria-hidden="true" /> : null}</strong><small>{description}</small>
-                </button>)}
-              </div>
-            </section>
-            <section className="settings-section">
-              <div>
-                <h2>Theme</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({theme:"discord",colorMode:null,accent:"default",customAccent:null})}>Reset to defaults</button>
-                <p>Choose a classic palette or set an accent for the current theme.</p>
-              </div>
-              <div className="settings-panel appearance-panel">
-                <div className="theme-gallery" role="group" aria-label="Theme previews">
-                  {[
-                    ["discord", "Wrakeeb Dark", "Signature charcoal", "#151619", "#27292e", "#ed776a"],
-                    ["graphite", "Graphite", "Soft smoke grey", "#1b1c1e", "#2b2d30", "#ed776a"],
-                    ["midnight", "Midnight", "Deep ocean blue", "#0b111c", "#192334", "#ed776a"],
-                    ["obsidian", "AMOLED", "Pure black", "#000000", "#141416", "#ed776a"],
-                    ["light", "Light", "A brighter workspace", "#f4f6f9", "#e1e5ec", "#b43830"],
-                  ].map(([id, name, description, ground, surface, accent]) => <button key={id} className={`theme-choice ${chosenTheme === id ? "selected" : ""}`} aria-label={`${name} theme`} aria-pressed={chosenTheme === id} disabled={busy || !desktop} onClick={() => change({ theme: id as Preferences["theme"], colorMode: null })}>
-                    <span className="theme-preview" style={{ background: ground, color: accent }}><i style={{ background: surface }} /><b /><span><i style={{ background: surface }} /><i style={{ background: surface }} /><i style={{ background: surface }} /></span></span>
-                    <strong>{name}<span>{chosenTheme === id ? <Check size={14} aria-hidden="true" /> : null}</span></strong><small>{description}</small>
-                  </button>)}
-                </div>
-                <label className="theme-select-label" htmlFor="accent-choice">
-                  Accent color
-                </label>
-                <select
-                  id="accent-choice"
-                  className="select theme-select"
-                  value={prefs.accent ?? "default"}
-                  disabled={busy || !desktop}
-                  onChange={(event) =>
-                    change({
-                      accent: event.target.value as Preferences["accent"], customAccent: null,
-                    })
-                  }
-                >
-                  <option value="default">Theme default</option>
-                  <option value="blue">Blue</option>
-                  <option value="teal">Teal</option>
-                  <option value="red">Red</option>
-                  <option value="amber">Amber</option>
-                </select>
-                <div className="custom-accent-field"><label htmlFor="custom-accent">Custom accent</label><div><input id="custom-accent" className="input" value={accentInput} onChange={e => setAccentInput(e.target.value)} placeholder="#ed776a" maxLength={7} aria-invalid={!validAccent} aria-describedby="custom-accent-help" disabled={busy || !desktop} /><button className="btn btn-sm" disabled={busy || !desktop || !validAccent} onClick={() => change({ customAccent: accentInput || null })}>Apply color</button></div><p id="custom-accent-help">{validAccent ? "Use six-digit hex. Contrast is adjusted for the chosen theme." : "Enter # followed by six hexadecimal digits."}</p></div>
-              </div>
-            </section>
+            <AppearanceSettings prefs={prefs} systemDark={systemDark} disabled={busy || !desktop} change={change} />
             <section className="settings-section">
               <div>
                 <h2>Library & motion</h2><button className="section-reset" disabled={busy || !desktop} onClick={() => change({compact:false,largeText:false,reduceMotion:false})}>Reset to defaults</button>
@@ -603,9 +495,6 @@ export function SettingsView({
         )}
       </div>
       {search && !hasSearchMatch && <p className="settings-no-match">No matching setting. Try a different term or clear the search.</p>}
-      <p className="saved-status">
-        {saved ? "Changes saved" : "Preferences save automatically"}
-      </p>
     </div>
   );
 }
