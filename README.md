@@ -1,6 +1,8 @@
 # Wrakeeb Launcher
 
-Applications, scripts and utilities in one Windows desktop library. **Local development version 0.9.0** adds independent palette, typeface and interface choices, reworked light and dark colors, and the R brand mark. Read [the chat handoff](HANDOFF.md) before continuing work. The published 0.4.0 release remains separate from this local upgrade.
+Keep Windows apps, scripts and portable tools in one library.
+
+**[Download for Windows](https://github.com/w-rakeeb/wrakeeb-launcher/releases/latest)** · [Installer or portable ZIP](#install-on-your-pc) · [Screenshots](#screenshots)
 
 ## Install on your PC
 
@@ -60,6 +62,8 @@ Use [version history and restoration instructions](docs/VERSION-HISTORY.md). Rel
 
 ## Development
 
+The 0.9.0 development build adds appearance settings and the R mark. The published 0.4.0 build has a different interface. See the [development handoff](HANDOFF.md) for the changes in progress.
+
 Node.js 24, Rust 1.98 Windows MSVC, Microsoft C++ build tools and WebView2 are required.
 
 ```powershell
@@ -94,6 +98,8 @@ Read [privacy](PRIVACY.md), [security boundaries](SECURITY.md), [rights review](
 
 [0.4.0 validation and remaining limits](docs/VERIFICATION-v0.4.0.md).
 
+<details>
+<summary>Unreleased design history</summary>
 
 ## Local 0.5.0 refinement
 
@@ -117,3 +123,5 @@ Close application requests a normal close for an instance started by the current
 Tray right-click opens themed quick access: destinations, recent applications, tracked running-app Close, settings, update check, launcher folder and Exit. The panel opens on demand and follows the active color theme. Errors, completed actions and informational notices use separate semantic colors.
 
 [0.6.2 verification and remaining limits](docs/VERIFICATION-v0.6.2.md).
+
+</details>
